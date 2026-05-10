@@ -1,0 +1,1 @@
+Season mode update. Adds CBS Sports source, Season Calendar, Big 4 PLE cycle, waivers/free agency, momentum, TKO stock cash out, richer weekly show strategy. Static app.

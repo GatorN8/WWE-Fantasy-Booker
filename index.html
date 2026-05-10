@@ -1,0 +1,292 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'/><meta name='viewport' content='width=device-width,initial-scale=1.0,maximum-scale=1.0'/><meta name='theme-color' content='#111111'/><link rel='manifest' href='/manifest.json'/><title>WWE Fantasy League</title><style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:white;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}.page{min-height:100vh;padding:20px;background:linear-gradient(180deg,#111 0%,#1f1f1f 55%,#2b1111 100%)}.card{border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px;background:rgba(255,255,255,.07);box-shadow:0 18px 45px rgba(0,0,0,.25)}.grid{margin-top:16px;display:grid;gap:12px}.button-card{display:block;padding:16px;border-radius:18px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);cursor:pointer}.small{opacity:.72;font-size:14px;line-height:1.45}.gold{background:#d4af37;color:#111;font-weight:800}.danger{background:#8b1e1e;color:white}input,button,select{width:100%;padding:14px;border-radius:14px;border:none;font-size:16px}input,select{background:white;color:#111}button{background:#d4af37;color:#111;font-weight:800;cursor:pointer}button:disabled{opacity:.5}.list{display:grid;gap:10px;margin-top:16px}.row{padding:14px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}.badge{display:inline-block;padding:5px 9px;border-radius:999px;background:rgba(212,175,55,.18);color:#f5d76e;font-size:12px;font-weight:800;margin:3px}.money{font-size:28px;font-weight:900;color:#f5d76e}.menu{position:sticky;top:0;z-index:10;margin:-20px -20px 16px -20px;padding:12px 20px;background:rgba(17,17,17,.95);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.1)}.menu-row{display:flex;gap:8px;overflow:auto;padding-top:8px}.menu-row button{min-width:max-content;padding:9px 12px;font-size:13px;border-radius:999px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tab{padding:10px;border-radius:12px;background:rgba(255,255,255,.1);text-align:center;font-size:13px;cursor:pointer}.tab.active{background:#d4af37;color:#111;font-weight:800}
+</style></head><body><div id='app'></div><script>
+const STARTING_BANK=75000000;const KEY='wwe-fantasy-brand-owner-v1';const TKO_PRICE=186.79;const SHOW_COSTS={Raw:3500000,SmackDown:3000000};let filterRole='All';
+const TALENT=[
+{id:"roman-reigns",name:"Roman Reigns",rating:97,brand:"SmackDown",role:"Wrestler",tier:"Franchise Star"},
+{id:"cody-rhodes",name:"Cody Rhodes",rating:95,brand:"Raw",role:"Wrestler",tier:"Main Event",champion:true},
+{id:"rhea-ripley",name:"Rhea Ripley",rating:96,brand:"Raw",role:"Wrestler",tier:"Franchise Star"},
+{id:"seth-rollins",name:"Seth Rollins",rating:93,brand:"Raw",role:"Wrestler",tier:"Main Event"},
+{id:"cm-punk",name:"CM Punk",rating:93,brand:"Raw",role:"Wrestler",tier:"Main Event"},
+{id:"gunther",name:"Gunther",rating:92,brand:"Raw",role:"Wrestler",tier:"Main Event"},
+{id:"randy-orton",name:"Randy Orton",rating:91,brand:"SmackDown",role:"Wrestler",tier:"Main Event"},
+{id:"jey-uso",name:"Jey Uso",rating:90,brand:"Raw",role:"Wrestler",tier:"Top Star"},
+{id:"logan-paul",name:"Logan Paul",rating:90,brand:"SmackDown",role:"Wrestler",tier:"Special Attraction"},
+{id:"liv-morgan",name:"Liv Morgan",rating:89,brand:"Raw",role:"Wrestler",tier:"Upper Midcard"},
+{id:"aj-styles",name:"AJ Styles",rating:89,brand:"SmackDown",role:"Wrestler",tier:"Upper Midcard"},
+{id:"la-knight",name:"LA Knight",rating:88,brand:"SmackDown",role:"Wrestler",tier:"Upper Midcard"},
+{id:"damian-priest",name:"Damian Priest",rating:88,brand:"Raw",role:"Wrestler",tier:"Upper Midcard"},
+{id:"bayley",name:"Bayley",rating:88,brand:"SmackDown",role:"Wrestler",tier:"Upper Midcard"},
+{id:"sami-zayn",name:"Sami Zayn",rating:87,brand:"Raw",role:"Wrestler",tier:"Upper Midcard"},
+{id:"kevin-owens",name:"Kevin Owens",rating:87,brand:"SmackDown",role:"Wrestler",tier:"Upper Midcard"},
+{id:"finn-balor",name:"Finn Balor",rating:87,brand:"Raw",role:"Wrestler",tier:"Upper Midcard"},
+{id:"drew-mcintyre",name:"Drew McIntyre",rating:91,brand:"Raw",role:"Wrestler",tier:"Main Event"},
+{id:"bianca-belair",name:"Bianca Belair",rating:95,brand:"SmackDown",role:"Wrestler",tier:"Main Event"},
+{id:"charlotte-flair",name:"Charlotte Flair",rating:94,brand:"SmackDown",role:"Wrestler",tier:"Main Event"},
+{id:"becky-lynch",name:"Becky Lynch",rating:94,brand:"Raw",role:"Wrestler",tier:"Main Event"},
+{id:"tiffany-stratton",name:"Tiffany Stratton",rating:85,brand:"SmackDown",role:"Wrestler",tier:"Featured"},
+{id:"nia-jax",name:"Nia Jax",rating:86,brand:"SmackDown",role:"Wrestler",tier:"Featured"},
+{id:"iyo-sky",name:"IYO SKY",rating:88,brand:"Raw",role:"Wrestler",tier:"Upper Midcard"},
+{id:"asuka",name:"Asuka",rating:89,brand:"Raw",role:"Wrestler",tier:"Upper Midcard"},
+{id:"jade-cargill",name:"Jade Cargill",rating:87,brand:"SmackDown",role:"Wrestler",tier:"Featured"},
+{id:"naomi",name:"Naomi",rating:84,brand:"SmackDown",role:"Wrestler",tier:"Featured"},
+{id:"dominik-mysterio",name:"Dominik Mysterio",rating:83,brand:"Raw",role:"Wrestler",tier:"Featured TV"},
+{id:"chad-gable",name:"Chad Gable",rating:80,brand:"Raw",role:"Wrestler",tier:"Workhorse"},
+{id:"carmelo-hayes",name:"Carmelo Hayes",rating:82,brand:"SmackDown",role:"Wrestler",tier:"Featured TV"},
+{id:"bron-breakker",name:"Bron Breakker",rating:86,brand:"Raw",role:"Wrestler",tier:"Featured"},
+{id:"trick-williams",name:"Trick Williams",rating:86,brand:"NXT",role:"Wrestler",tier:"NXT Star"},
+{id:"oba-femi",name:"Oba Femi",rating:85,brand:"NXT",role:"Wrestler",tier:"NXT Star"},
+{id:"paul-heyman",name:"Paul Heyman",rating:96,brand:"SmackDown",role:"Manager",tier:"Elite Manager"},
+{id:"adam-pearce",name:"Adam Pearce",rating:82,brand:"Raw",role:"Authority Figure",tier:"GM"},
+{id:"nick-aldis",name:"Nick Aldis",rating:84,brand:"SmackDown",role:"Authority Figure",tier:"GM"},
+{id:"michael-cole",name:"Michael Cole",rating:94,brand:"Raw",role:"Commentator",tier:"Lead Announcer"},
+{id:"corey-graves",name:"Corey Graves",rating:88,brand:"Raw",role:"Commentator",tier:"Color Commentator"},
+{id:"joe-tessitore",name:"Joe Tessitore",rating:86,brand:"SmackDown",role:"Commentator",tier:"Play-by-Play"},
+{id:"wade-barrett",name:"Wade Barrett",rating:86,brand:"SmackDown",role:"Commentator",tier:"Color Commentator"},
+{id:"cathy-kelley",name:"Cathy Kelley",rating:82,brand:"Raw",role:"Interviewer",tier:"Backstage Interviewer"},
+{id:"byron-saxton",name:"Byron Saxton",rating:80,brand:"SmackDown",role:"Interviewer",tier:"Backstage Interviewer"},
+{id:"stone-cold",name:"Stone Cold Steve Austin",rating:98,brand:"Legend",role:"Legend",tier:"Mega Legend"},
+{id:"the-rock",name:"The Rock",rating:98,brand:"Legend",role:"Legend",tier:"Mega Legend"},
+{id:"undertaker",name:"The Undertaker",rating:97,brand:"Legend",role:"Legend",tier:"Mega Legend"},
+{id:"john-cena",name:"John Cena",rating:96,brand:"Legend",role:"Legend",tier:"Mega Legend"},
+{id:"hulk-hogan",name:"Hulk Hogan",rating:95,brand:"Legend",role:"Legend",tier:"Mega Legend"},
+{id:"shawn-michaels",name:"Shawn Michaels",rating:95,brand:"Legend",role:"Legend",tier:"Legend"},
+{id:"trish-stratus",name:"Trish Stratus",rating:94,brand:"Legend",role:"Legend",tier:"Legend"},
+{id:"lita",name:"Lita",rating:92,brand:"Legend",role:"Legend",tier:"Legend"},
+{id:"kurt-angle",name:"Kurt Angle",rating:94,brand:"Legend",role:"Legend",tier:"Legend"},
+{id:"edge",name:"Edge",rating:93,brand:"Legend",role:"Legend",tier:"Legend"},
+{id:"batista",name:"Batista",rating:93,brand:"Legend",role:"Legend",tier:"Legend"},
+{id:"rey-legend",name:"Rey Mysterio (Legend Boost)",rating:92,brand:"Legend",role:"Legend",tier:"Legend"},
+{id:"brie-bella",name:"Brie Bella",rating:88,brand:"Legend",role:"Legend",tier:"Special Appearance"},
+{id:"paige",name:"Paige",rating:89,brand:"Legend",role:"Legend",tier:"Special Appearance"}];
+function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n||0)}function stock(n){return(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+function salary(i){const r=i.rating,role=i.role;if(role==='Legend')return r>=97?35000000:r>=94?24000000:r>=90?16000000:9000000;if(['Commentator','Executive','Authority Figure'].includes(role))return r>=94?8000000:r>=88?5000000:r>=82?3000000:1500000;if(role==='Manager')return r>=94?7500000:r>=85?4000000:1750000;if(['Ring Announcer','Interviewer'].includes(role))return r>=82?1500000:900000;if(r>=96)return 30000000;if(r>=93)return 22000000;if(r>=90)return 16000000;if(r>=86)return 10000000;if(r>=82)return 6500000;if(r>=78)return 3500000;if(r>=72)return 1500000;return 750000}
+function income(i){const r=i.rating;if(i.role==='Legend')return r>=97?8500000:r>=94?6000000:r>=90?3500000:1800000;if(i.role==='Commentator')return Math.floor(salary(i)*.24);if(['Executive','Authority Figure'].includes(i.role))return Math.floor(salary(i)*.22);if(i.role==='Manager')return Math.floor(salary(i)*.2);if(['Ring Announcer','Interviewer'].includes(i.role))return Math.floor(salary(i)*.18);if(r>=96)return 4500000;if(r>=93)return 3500000;if(r>=90)return 2600000;if(r>=86)return 1900000;if(r>=82)return 1250000;if(r>=78)return 800000;if(r>=72)return 450000;return 200000}
+function getLeagues(){return JSON.parse(localStorage.getItem(KEY)||'[]')}function saveLeagues(l){localStorage.setItem(KEY,JSON.stringify(l))}function getLeague(id){return getLeagues().find(l=>l.id===id)}function updateLeague(u){saveLeagues(getLeagues().map(l=>l.id===u.id?u:l))}
+function addLedger(l,type,amount,note){l.ledger.unshift({id:Date.now()+Math.random(),date:new Date().toLocaleString(),type,amount,note})}function totalSpent(l){return l.ledger.filter(x=>x.type==='spent').reduce((a,b)=>a+b.amount,0)}function totalEarned(l){return l.ledger.filter(x=>x.type==='earned').reduce((a,b)=>a+b.amount,0)}
+function createLeague(mode){const input=document.getElementById('leagueName');const name=(input&&input.value.trim())||(mode==='solo'?'One Player Mode':'Local Multiplayer League');const l={id:`${mode}-${Date.now()}`,name,mode,draftStatus:'not_started',bank:STARTING_BANK,roster:[],ledger:[],tkoShares:0,tradesRemaining:4,score:0,showsRun:{Raw:0,SmackDown:0},productionBudget:{Raw:3500000,SmackDown:3000000},weeklyPlan:{Raw:null,SmackDown:null},weeklyCompleted:{Raw:null,SmackDown:null},season:'Royal Rumble Season',waiversRemaining:1,momentum:{},createdAt:new Date().toISOString()};saveLeagues([...getLeagues(),l]);location.hash=`league:${l.id}`;render()}
+function deleteLeague(id){if(!confirm('Delete this league?'))return;saveLeagues(getLeagues().filter(l=>l.id!==id));renderLeagues()}function setDraftStatus(id,status){const l=getLeague(id);l.draftStatus=status;updateLeague(l);renderLeague(id)}
+function resetDraft(id){if(!confirm('Reset draft? Clears rosters, cash, ledger, stock, and trades.'))return;const l=getLeague(id);l.draftStatus='not_started';l.bank=STARTING_BANK;l.roster=[];l.ledger=[];l.tkoShares=0;l.tradesRemaining=4;l.score=0;l.showsRun={Raw:0,SmackDown:0};l.weeklyPlan={Raw:null,SmackDown:null};l.weeklyCompleted={Raw:null,SmackDown:null};l.season='Royal Rumble Season';l.waiversRemaining=1;l.momentum={};updateLeague(l);renderLeague(id)}
+function draftTalent(leagueId,talentId,assignedBrand){const l=getLeague(leagueId);const item=TALENT.find(x=>x.id===talentId);if(!l||!item)return;if(l.roster.some(x=>x.id===talentId))return alert('Already drafted.');const cost=salary(item);if(l.bank<cost)return alert('Not enough cash.');l.bank-=cost;l.roster.push({...item,salary:cost,owner:l.mode==='solo'?'You':'Player 1',assignedBrand:assignedBrand||'Raw'});addLedger(l,'spent',cost,`Drafted ${item.name} to ${assignedBrand||'Raw'}`);updateLeague(l);renderDraft(leagueId,'Drafted successfully.')}
+function removeTalent(leagueId,talentId){const l=getLeague(leagueId);const item=l.roster.find(x=>x.id===talentId);if(!item)return;if(!confirm(`Undraft ${item.name} and refund ${money(item.salary)}?`))return;l.roster=l.roster.filter(x=>x.id!==talentId);l.bank+=item.salary;addLedger(l,'earned',item.salary,`Refunded ${item.name}`);updateLeague(l);renderDraft(leagueId,'Removed and refunded.')}
+function setBrand(leagueId,talentId,brand){const l=getLeague(leagueId);const item=l.roster.find(x=>x.id===talentId);if(!item)return;item.assignedBrand=brand;updateLeague(l);renderBrands(leagueId)}
+function setProductionBudget(id,brand,value){const l=getLeague(id);if(!l.productionBudget)l.productionBudget={Raw:3500000,SmackDown:3000000};l.productionBudget[brand]=Number(value)||0;addLedger(l,'spent',0,`Planned ${brand} production budget: ${money(l.productionBudget[brand])}`);updateLeague(l);renderShows(id)}
+
+function getETWallClock(){
+  const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  const parts=Object.fromEntries(fmt.formatToParts(new Date()).map(p=>[p.type,p.value]));
+  const dowMap={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  return {
+    year:Number(parts.year),
+    month:Number(parts.month),
+    day:Number(parts.day),
+    hour:Number(parts.hour),
+    minute:Number(parts.minute),
+    dow:dowMap[parts.weekday]
+  };
+}
+function isoFromWall(ms){
+  const d=new Date(ms);
+  return d.toISOString().slice(0,10);
+}
+function getNextShowInfo(brand){
+  const meta={Raw:{day:1,hour:20,label:'Monday Night Raw'},SmackDown:{day:5,hour:20,label:'Friday Night SmackDown'}}[brand];
+  const now=getETWallClock();
+  const nowMs=Date.UTC(now.year,now.month-1,now.day,now.hour,now.minute);
+  let daysUntil=(meta.day-now.dow+7)%7;
+  if(daysUntil===0 && now.hour>=meta.hour) daysUntil=7;
+  const showMs=Date.UTC(now.year,now.month-1,now.day+daysUntil,meta.hour,0);
+  const deadlineMs=showMs-(4*60*60*1000);
+  return {
+    brand,
+    label:meta.label,
+    showKey:isoFromWall(showMs),
+    showDay:isoFromWall(showMs),
+    setupDeadline:isoFromWall(deadlineMs)+' 4:00 PM ET',
+    allowed:nowMs<deadlineMs,
+    hoursUntilDeadline:Math.max(0,Math.round((deadlineMs-nowMs)/3600000))
+  };
+}
+function setupStatus(l,brand){
+  if(!l.weeklyPlan)l.weeklyPlan={Raw:null,SmackDown:null};
+  if(!l.weeklyCompleted)l.weeklyCompleted={Raw:null,SmackDown:null};
+  const info=getNextShowInfo(brand);
+  if(l.weeklyPlan[brand]&&l.weeklyPlan[brand].weekKey===info.showKey)return {ok:false,info,message:'Already set up for this show week.'};
+  if(l.weeklyCompleted[brand]===info.showKey)return {ok:false,info,message:'Already finalized this show week.'};
+  if(!info.allowed)return {ok:false,info,message:'Setup window closed. You must set up at least 4 hours before showtime.'};
+  return {ok:true,info,message:'Setup available.'};
+}
+
+function setupWeeklyShow(id,brand){
+  const l=getLeague(id);
+  if(!l.productionBudget)l.productionBudget={Raw:3500000,SmackDown:3000000};
+  if(!l.weeklyPlan)l.weeklyPlan={Raw:null,SmackDown:null};
+  if(!l.weeklyCompleted)l.weeklyCompleted={Raw:null,SmackDown:null};
+  const status=setupStatus(l,brand);
+  if(!status.ok)return alert(status.message);
+  const budget=Number(document.getElementById(brand==='Raw'?'rawBudget':'sdBudget').value)||0;
+  const focus=document.getElementById(brand==='Raw'?'rawFocus':'sdFocus').value;
+  l.productionBudget[brand]=budget;
+  l.weeklyPlan[brand]={brand,budget,focus,setupAt:new Date().toLocaleString(),ready:true,weekKey:status.info.showKey,deadline:status.info.setupDeadline};
+  addLedger(l,'earned',0,`Set up ${brand} weekly plan for ${status.info.showDay}: ${focus} with ${money(budget)} production budget`);
+  updateLeague(l);
+  renderShows(id,brand);
+}
+function finalizeShow(id,brand){
+  const l=getLeague(id);
+  if(!l.weeklyPlan)l.weeklyPlan={Raw:null,SmackDown:null};
+  if(!l.weeklyCompleted)l.weeklyCompleted={Raw:null,SmackDown:null};
+  const plan=l.weeklyPlan[brand];
+  if(!plan||!plan.ready)return alert('You only earn the bonus if you set up this weekly show before the deadline.');
+  const roster=l.roster.filter(x=>x.assignedBrand===brand);
+  const gross=roster.reduce((a,b)=>a+income(b),0);
+  const cost=Number(plan.budget||SHOW_COSTS[brand]);
+  const setupBonus=Math.floor(gross*0.15);
+  const focusBonus=plan.focus==='PLE Build'||plan.focus==='Title Story'?1000000:plan.focus==='Legend Appearance'?1500000:plan.focus==='Budget Episode'?250000:500000;
+  const net=gross+setupBonus+focusBonus-cost;
+  l.bank+=net;
+  l.score+=Math.max(net,0);
+  l.showsRun[brand]=(l.showsRun[brand]||0)+1;
+  const stockBonus=Math.max(1,Math.floor((setupBonus+focusBonus)/1000000));
+  l.tkoShares+=stockBonus;
+  l.weeklyCompleted[brand]=plan.weekKey;
+  addLedger(l,net>=0?'earned':'spent',Math.abs(net),`${brand} weekly setup result: ${money(net)} net, ${money(setupBonus+focusBonus)} planning bonus, +${stockBonus} TKO shares`);
+  l.weeklyPlan[brand]=null;
+  updateLeague(l);
+  renderShows(id,brand);
+}
+function useTrade(id){const l=getLeague(id);if(l.tradesRemaining<=0)return alert('No trades remaining this cycle.');l.tradesRemaining-=1;addLedger(l,'spent',0,'Used 1 trade move');updateLeague(l);renderTrades(id)}function resetTradeWindow(id){const l=getLeague(id);l.tradesRemaining=4;addLedger(l,'earned',0,'Trade window reset after Big 4 PLE');updateLeague(l);renderTrades(id)}
+
+function ensureLeagueFields(l){
+  if(!l.weeklyPlan)l.weeklyPlan={Raw:null,SmackDown:null};
+  if(!l.weeklyCompleted)l.weeklyCompleted={Raw:null,SmackDown:null};
+  if(!l.season)l.season='Royal Rumble Season';
+  if(typeof l.waiversRemaining!=='number')l.waiversRemaining=1;
+  if(!l.momentum)l.momentum={};
+  if(!l.productionBudget)l.productionBudget={Raw:3500000,SmackDown:3000000};
+}
+const SEASONS=['Royal Rumble Season','WrestleMania Season','SummerSlam Season','Survivor Series Season'];
+function nextSeasonName(current){
+  const i=SEASONS.indexOf(current);
+  return SEASONS[(i+1+SEASONS.length)%SEASONS.length];
+}
+function advanceSeason(id){
+  const l=getLeague(id);ensureLeagueFields(l);
+  l.season=nextSeasonName(l.season);
+  l.tradesRemaining=4;
+  l.waiversRemaining=1;
+  addLedger(l,'earned',0,`Advanced to ${l.season}. Trades reset to 4. Waiver claim reset to 1.`);
+  updateLeague(l);
+  renderSeason(id);
+}
+function getMomentum(l,item){
+  ensureLeagueFields(l);
+  return l.momentum[item.id] ?? 50;
+}
+function changeMomentum(id,talentId,amount){
+  const l=getLeague(id);ensureLeagueFields(l);
+  const item=TALENT.find(x=>x.id===talentId)||l.roster.find(x=>x.id===talentId);
+  const current=l.momentum[talentId] ?? 50;
+  l.momentum[talentId]=Math.max(0,Math.min(100,current+amount));
+  addLedger(l,'earned',0,`Momentum ${amount>0?'+':''}${amount} for ${item?item.name:'talent'}`);
+  updateLeague(l);
+  renderMomentum(id);
+}
+function momentumMultiplier(score){
+  if(score>=85)return 1.3;
+  if(score>=70)return 1.15;
+  if(score>=55)return 1.05;
+  if(score<=25)return 0.75;
+  if(score<=40)return 0.9;
+  return 1;
+}
+function waiverClaim(id,talentId){
+  const l=getLeague(id);ensureLeagueFields(l);
+  if(l.waiversRemaining<=0)return alert('No waiver claims remaining this week.');
+  const item=TALENT.find(x=>x.id===talentId);
+  if(!item)return;
+  if(l.roster.some(x=>x.id===talentId))return alert('Already on your roster.');
+  const cost=Math.floor(salary(item)*0.85);
+  if(l.bank<cost)return alert('Not enough cash for this waiver claim.');
+  l.bank-=cost;
+  l.waiversRemaining-=1;
+  l.roster.push({...item,salary:cost,owner:l.mode==='solo'?'You':'Player 1',assignedBrand:item.brand==='SmackDown'?'SmackDown':'Raw',waiver:true});
+  addLedger(l,'spent',cost,`Waiver claim: ${item.name}`);
+  updateLeague(l);
+  renderWaivers(id);
+}
+function cashOutStock(id,shares){
+  const l=getLeague(id);ensureLeagueFields(l);
+  const count=Math.max(0,Math.min(Number(shares)||0,l.tkoShares));
+  if(count<=0)return alert('Enter shares to cash out.');
+  const value=Math.floor(count*TKO_PRICE);
+  l.tkoShares-=count;
+  l.bank+=value;
+  addLedger(l,'earned',value,`Cashed out ${count} TKO shares`);
+  updateLeague(l);
+  renderStock(id);
+}
+
+function menu(id=''){return `<div class='menu'><strong>☰ Menu</strong><div class='menu-row'><button onclick="location.hash='';render()">Home</button><button onclick="location.hash='leagues';render()">Leagues</button>${id?`<button onclick="location.hash='league:${id}';render()">League</button><button onclick="location.hash='draft:${id}';render()">Draft</button><button onclick="location.hash='brands:${id}';render()">Brands</button><button onclick="location.hash='shows:${id}:Raw';render()">Shows</button><button onclick="location.hash='roster:${id}';render()">Roster</button><button onclick="location.hash='score:${id}';render()">Score</button><button onclick="location.hash='income:${id}';render()">Income</button><button onclick="location.hash='stock:${id}';render()">TKO</button><button onclick="location.hash='trades:${id}';render()">Trades</button><button onclick="location.hash='season:${id}';render()">Season</button><button onclick="location.hash='waivers:${id}';render()">Waivers</button><button onclick="location.hash='momentum:${id}';render()">Momentum</button>`:''}<button onclick="location.hash='sources';render()">Sources</button></div></div>`}
+function home(){document.getElementById('app').innerHTML=`<main class='page'>${menu()}<section class='card'><div class='small'>Brand owner version</div><h1>WWE Fantasy League</h1><p class='small'>Start with $75M, grow your roster, draft talent directly to Raw or SmackDown, and set up weekly Raw/SmackDown plans before deadline for bonus TKO stock.</p></section><section class='grid'><div class='button-card gold' onclick="location.hash='leagues';render()">🎮 Start Playing</div><div class='button-card' onclick="location.hash='sources';render()">📡 Live Result Sources</div></section></main>`}
+function renderLeagues(){const leagues=getLeagues();document.getElementById('app').innerHTML=`<main class='page'>${menu()}<h1>Your Leagues</h1><section class='card'><strong>Starting Bank</strong><div class='money'>${money(STARTING_BANK)}</div><p class='small'>You start smaller and have to grow into bigger stars.</p></section><section class='grid'><input id='leagueName' placeholder='League name, optional'/><button onclick="createLeague('solo')">🎮 Create One Player Mode</button><button onclick="createLeague('local_multiplayer')">👥 Create Local Multiplayer League</button></section>${leagues.length===0?`<section class='card' style='margin-top:16px'><strong>No leagues yet</strong></section>`:`<section class='list'>${leagues.map(l=>`<div class='row'><div onclick="location.hash='league:${l.id}';render()" style='cursor:pointer'><strong>${l.name}</strong><div class='small'>${l.mode==='solo'?'One Player Mode':'Local Multiplayer'} · ${l.roster.length} drafted</div><div class='small'>Bank: ${money(l.bank)} · Score: ${money(l.score)} · TKO: ${stock(l.tkoShares)} shares</div><span class='badge'>Draft: ${l.draftStatus.replace('_',' ')}</span></div><button class='danger' style='margin-top:10px' onclick="deleteLeague('${l.id}')">Delete League</button></div>`).join('')}</section>`}</main>`}
+function renderLeague(id){const l=getLeague(id);if(!l)return renderLeagues();ensureLeagueFields(l);updateLeague(l);document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<section class='card'><div class='small'>${l.mode==='solo'?'One Player Mode':'Local Multiplayer'}</div><h1>${l.name}</h1><div class='money'>${money(l.bank)}</div><span class='badge'>Draft: ${l.draftStatus.replace('_',' ')}</span><span class='badge'>Trades: ${l.tradesRemaining}</span><span class='badge'>TKO: ${stock(l.tkoShares)}</span></section><section class='grid'>${l.draftStatus==='not_started'?`<button onclick="setDraftStatus('${id}','in_progress')">Start Draft</button>`:''}${l.draftStatus==='in_progress'?`<div class='button-card gold' onclick="location.hash='draft:${id}';render()">Continue Draft</div><button onclick="setDraftStatus('${id}','complete')">Mark Draft Complete</button>`:''}${l.draftStatus==='complete'?`<div class='button-card' onclick="location.hash='brands:${id}';render()">Manage Brands</div><div class='button-card' onclick="location.hash='shows:${id}:Raw';render()">Weekly Setup</div><div class='button-card' onclick="location.hash='roster:${id}';render()">Roster</div><div class='button-card' onclick="location.hash='score:${id}';render()">Scoreboard</div><div class='button-card' onclick="location.hash='income:${id}';render()">Income Tracker</div><div class='button-card' onclick="location.hash='stock:${id}';render()">TKO Stock</div><div class='button-card' onclick="location.hash='trades:${id}';render()">Trades</div><div class='button-card' onclick="location.hash='season:${id}';render()">Season Calendar</div><div class='button-card' onclick="location.hash='waivers:${id}';render()">Free Agency / Waivers</div><div class='button-card' onclick="location.hash='momentum:${id}';render()">Momentum Tracker</div>`:''}<button class='danger' onclick="resetDraft('${id}')">Reset Draft</button></section></main>`}
+function tabs(id){const roles=['All','Wrestler','Legend','Manager','Authority Figure','Commentator','Interviewer'];return `<div class='tabs'>${roles.map(r=>`<div class='tab ${filterRole===r?'active':''}' onclick="filterRole='${r}';renderDraft('${id}')">${r}</div>`).join('')}</div>`}function renderDraft(id,msg=''){const l=getLeague(id);if(!l)return renderLeagues();let list=filterRole==='All'?TALENT:TALENT.filter(x=>x.role===filterRole);document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Draft</h1><section class='card'><strong>Available Bank</strong><div class='money'>${money(l.bank)}</div><p class='small'>Draft from the full talent pool. Choose Raw or SmackDown when making the pick.</p></section>${tabs(id)}${msg?`<p class='small'>${msg}</p>`:''}<section class='list'>${list.map(w=>{const owned=l.roster.some(r=>r.id===w.id);const cost=salary(w);return `<div class='row'><strong>${w.name}</strong><div class='small'>${w.role} · ${w.tier} · Listed brand: ${w.brand}</div><div class='small'>Rating: ${w.rating}</div><div class='small'>Contract: ${money(cost)} · Weekly value: ${money(income(w))}</div>${owned?`<button class='danger' style='margin-top:10px' onclick="removeTalent('${id}','${w.id}')">Deselect / Undraft</button>`:`<select id="brand-${w.id}" style="margin-top:10px"><option>Raw</option><option>SmackDown</option></select><button ${l.bank<cost?'disabled':''} style='margin-top:10px' onclick="draftTalent('${id}','${w.id}',document.getElementById('brand-${w.id}').value)">${l.bank<cost?'Not Enough Cash':`Draft ${w.name}`}</button>`}</div>`}).join('')}</section></main>`}
+function renderBrands(id){const l=getLeague(id);if(!l)return renderLeagues();document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Brand Rosters</h1><section class='card'><strong>Split your company</strong><p class='small'>Assign drafted talent to Raw or SmackDown. Each brand runs its own show and pays its own production cost.</p></section><section class='list'>${l.roster.length?l.roster.map(w=>`<div class='row'><strong>${w.name}</strong><div class='small'>${w.role} · Current brand: ${w.assignedBrand}</div><select onchange="setBrand('${id}','${w.id}',this.value)"><option ${w.assignedBrand==='Raw'?'selected':''}>Raw</option><option ${w.assignedBrand==='SmackDown'?'selected':''}>SmackDown</option></select></div>`).join(''):`<div class='card'><strong>No roster yet</strong></div>`}</section></main>`}
+function renderShows(id,brand='Raw'){
+  const l=getLeague(id);
+  if(!l)return renderLeagues();
+  if(!l.productionBudget)l.productionBudget={Raw:3500000,SmackDown:3000000};
+  if(!l.weeklyPlan)l.weeklyPlan={Raw:null,SmackDown:null};
+  if(!l.weeklyCompleted)l.weeklyCompleted={Raw:null,SmackDown:null};
+  const info=getNextShowInfo(brand);
+  const status=setupStatus(l,brand);
+  const assigned=l.roster.filter(x=>x.assignedBrand===brand);
+  const plan=l.weeklyPlan[brand];
+  document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Weekly Show Setup</h1>
+  <section class='card'><strong>Side Game: Weekly Prep Bonus</strong><p class='small'>This is optional. Your real roster stays locked until the next Big 4 PLE. Weekly setup rewards you for remembering to prep Raw before Monday and SmackDown before Friday.</p></section>
+  <div class='tabs'><div class='tab ${brand==='Raw'?'active':''}' onclick="location.hash='shows:${id}:Raw';render()">Raw</div><div class='tab ${brand==='SmackDown'?'active':''}' onclick="location.hash='shows:${id}:SmackDown';render()">SmackDown</div></div>
+  <section class='card' style='margin-top:12px'><strong>${info.label}</strong><p class='small'>Next show date: ${info.showDay}. Setup deadline: ${info.setupDeadline}. Status: ${status.message}</p><span class='badge'>Once weekly</span><span class='badge'>4-hour deadline</span><span class='badge'>${assigned.length} talent assigned</span></section>
+  <section class='grid'>
+    <div class='card'><strong>Plan This Episode</strong><div class='small'>Current plan: ${plan?plan.focus:'Not set up yet'}</div><label class='small'>Production budget</label><input type='number' id='${brand==='Raw'?'rawBudget':'sdBudget'}' value='${l.productionBudget[brand]}'/><label class='small'>Show focus</label><select id='${brand==='Raw'?'rawFocus':'sdFocus'}'><option>Balanced TV</option><option>Promo Heavy</option><option>Match Heavy</option><option>PLE Build</option><option>Title Story</option><option>Legend Appearance</option><option>Budget Episode</option></select><button ${status.ok?'':'disabled'} onclick="setupWeeklyShow('${id}','${brand}')">Set Up ${brand}</button><button style='margin-top:10px' ${plan?'':'disabled'} onclick="finalizeShow('${id}','${brand}')">Finalize After Show Airs</button></div>
+    <div class='card'><strong>How the Bonus Works</strong><p class='small'>If you set up before the deadline, the show can earn a planning bonus, focus bonus, and TKO stock. If you forget, you can still play the main draft game, but you miss the weekly side bonus.</p></div>
+  </section>
+  <section class='list'>${assigned.length?assigned.map(w=>`<div class='row'><strong>${w.name}</strong><div class='small'>${w.role} · ${w.tier}</div><div class='small'>Weekly value: ${money(income(w))}</div></div>`).join(''):`<div class='card'><strong>No ${brand} roster yet</strong><p class='small'>Assign talent to this brand from the Brand Rosters page.</p></div>`}</section>
+  </main>`;
+}
+function renderRoster(id){const l=getLeague(id);if(!l)return renderLeagues();const raw=l.roster.filter(x=>x.assignedBrand==='Raw');const sd=l.roster.filter(x=>x.assignedBrand==='SmackDown');document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Roster</h1><section class='card'><strong>Bank</strong><div class='money'>${money(l.bank)}</div></section><section class='list'><div class='card'><strong>Raw</strong><p class='small'>${raw.length} talent</p></div>${raw.map(w=>`<div class='row'><strong>${w.name}</strong><div class='small'>${w.role} · ${w.tier}</div><div class='small'>Salary: ${money(w.salary)} · Weekly value: ${money(income(w))}</div></div>`).join('')}<div class='card'><strong>SmackDown</strong><p class='small'>${sd.length} talent</p></div>${sd.map(w=>`<div class='row'><strong>${w.name}</strong><div class='small'>${w.role} · ${w.tier}</div><div class='small'>Salary: ${money(w.salary)} · Weekly value: ${money(income(w))}</div></div>`).join('')}</section></main>`}
+function renderScoreboard(id){const l=getLeague(id);if(!l)return renderLeagues();const rosterValue=l.roster.reduce((a,b)=>a+salary(b),0);document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Scoreboard</h1><section class='grid'><div class='card'><strong>Fantasy Score</strong><div class='money'>${money(l.score)}</div></div><div class='card'><strong>Bank</strong><div class='money'>${money(l.bank)}</div></div><div class='card'><strong>Roster Value</strong><div class='money'>${money(rosterValue)}</div></div><div class='card'><strong>TKO Stock</strong><div class='money'>${stock(l.tkoShares)} shares</div></div></section></main>`}
+function renderIncome(id){const l=getLeague(id);if(!l)return renderLeagues();document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Income Tracker</h1><section class='grid'><div class='card'><strong>Total Spent</strong><div class='money'>${money(totalSpent(l))}</div></div><div class='card'><strong>Total Earned</strong><div class='money'>${money(totalEarned(l))}</div></div><div class='card'><strong>Net</strong><div class='money'>${money(totalEarned(l)-totalSpent(l))}</div></div></section><section class='list'>${l.ledger.length?l.ledger.map(x=>`<div class='row'><strong>${x.note}</strong><div class='small'>${x.date}</div><div class='small'>${x.type} · ${money(x.amount)}</div></div>`).join(''):`<div class='card'><strong>No transactions yet</strong></div>`}</section></main>`}
+function renderStock(id){const l=getLeague(id);if(!l)return renderLeagues();ensureLeagueFields(l);const value=l.tkoShares*TKO_PRICE;document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>TKO Stock</h1><section class='card'><strong>Current tracked price</strong><div class='money'>$${TKO_PRICE.toFixed(2)}</div><p class='small'>Static placeholder. In the online version, this can connect to live market data. Shares can be cashed out or used as trade leverage.</p></section><section class='grid'><div class='card'><strong>Your shares</strong><div class='money'>${stock(l.tkoShares)}</div></div><div class='card'><strong>Estimated value</strong><div class='money'>${money(value)}</div></div><div class='card'><strong>Cash Out Shares</strong><input id='cashoutShares' type='number' placeholder='Shares to cash out'/><button onclick="cashOutStock('${id}',document.getElementById('cashoutShares').value)">Cash Out TKO Shares</button></div><div class='card'><strong>Trade Leverage</strong><p class='small'>Use shares as sweeteners in player trades, like: mid-carder + 10 TKO shares for a bigger star.</p></div></section></main>`}
+function renderTrades(id){const l=getLeague(id);if(!l)return renderLeagues();document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Trades</h1><section class='card'><strong>Trades Remaining</strong><div class='money'>${l.tradesRemaining} / 4</div><p class='small'>Four trades are allowed between draft windows. Reset after Royal Rumble, WrestleMania, SummerSlam, and Survivor Series.</p></section><section class='grid'><button onclick="useTrade('${id}')">Use 1 Trade</button><button onclick="resetTradeWindow('${id}')">Reset Trade Window After Big 4 PLE</button></section></main>`}
+
+function renderSeason(id){
+  const l=getLeague(id);if(!l)return renderLeagues();ensureLeagueFields(l);
+  document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Season Calendar</h1>
+  <section class='card'><strong>Current Cycle</strong><div class='money'>${l.season}</div><p class='small'>The roster is locked until the next Big 4 PLE window. At the end of each cycle, trades reset, waivers reset, and you can rebalance your company.</p></section>
+  <section class='list'>
+    ${SEASONS.map(s=>`<div class='row'><strong>${s}</strong><div class='small'>Ends at the next Big 4 PLE-style checkpoint.</div>${s===l.season?'<span class="badge">Current</span>':''}</div>`).join('')}
+  </section>
+  <section class='grid'><button onclick="advanceSeason('${id}')">Advance After Big 4 PLE</button></section>
+  </main>`;
+}
+function renderWaivers(id){
+  const l=getLeague(id);if(!l)return renderLeagues();ensureLeagueFields(l);
+  const drafted=new Set(l.roster.map(x=>x.id));
+  const pool=TALENT.filter(x=>!drafted.has(x.id)&&salary(x)<=Math.max(l.bank,1)).slice(0,30);
+  document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Free Agency / Waivers</h1>
+  <section class='card'><strong>Weekly Claims</strong><div class='money'>${l.waiversRemaining} left</div><p class='small'>Use waivers to react to real WWE movement without destroying the locked draft strategy. Each week gives you 1 claim.</p></section>
+  <section class='list'>${pool.map(w=>`<div class='row'><strong>${w.name}</strong><div class='small'>${w.role} · ${w.tier} · ${w.brand}</div><div class='small'>Waiver cost: ${money(Math.floor(salary(w)*0.85))}</div><button ${l.waiversRemaining<=0?'disabled':''} onclick="waiverClaim('${id}','${w.id}')">Claim Waiver</button></div>`).join('')||'<div class="card"><strong>No affordable free agents right now</strong></div>'}</section>
+  </main>`;
+}
+function renderMomentum(id){
+  const l=getLeague(id);if(!l)return renderLeagues();ensureLeagueFields(l);
+  document.getElementById('app').innerHTML=`<main class='page'>${menu(id)}<h1>Momentum Tracker</h1>
+  <section class='card'><strong>Momentum</strong><p class='small'>Momentum changes how valuable a person feels. Wins, promos, viral moments, title stories, and PLE spots should raise it. Absences and losses should lower it.</p></section>
+  <section class='list'>${l.roster.length?l.roster.map(w=>{const m=getMomentum(l,w);return `<div class='row'><strong>${w.name}</strong><div class='small'>${w.role} · ${w.brand}</div><div class='money'>${m}/100</div><div class='small'>Income multiplier: ${momentumMultiplier(m)}x</div><div class='grid'><button onclick="changeMomentum('${id}','${w.id}',5)">+ Momentum</button><button class='danger' onclick="changeMomentum('${id}','${w.id}',-5)">- Momentum</button></div></div>`}).join(''):'<div class="card"><strong>No roster yet</strong></div>'}</section>
+  </main>`;
+}
+
+function renderSources(){document.getElementById('app').innerHTML=`<main class='page'>${menu()}<h1>Live Result Sources</h1><div class='card'><strong>Sources</strong><p class='small'>WWE.com for official results. CBS Sports for major recaps/news. Wrestling Inc for detailed coverage. Ringside News for extra context. Yahoo Finance or a finance API can be used later for live TKO price.</p></div></main>`}
+function render(){const h=location.hash.replace('#','');if(!h)return home();if(h==='leagues')return renderLeagues();if(h==='sources')return renderSources();if(h.startsWith('league:'))return renderLeague(h.split(':')[1]);if(h.startsWith('draft:'))return renderDraft(h.split(':')[1]);if(h.startsWith('brands:'))return renderBrands(h.split(':')[1]);if(h.startsWith('shows:')){const p=h.split(':');return renderShows(p[1],p[2]||'Raw');}if(h.startsWith('roster:'))return renderRoster(h.split(':')[1]);if(h.startsWith('score:'))return renderScoreboard(h.split(':')[1]);if(h.startsWith('income:'))return renderIncome(h.split(':')[1]);if(h.startsWith('stock:'))return renderStock(h.split(':')[1]);if(h.startsWith('trades:'))return renderTrades(h.split(':')[1]);if(h.startsWith('season:'))return renderSeason(h.split(':')[1]);if(h.startsWith('waivers:'))return renderWaivers(h.split(':')[1]);if(h.startsWith('momentum:'))return renderMomentum(h.split(':')[1]);return home()}window.addEventListener('hashchange',render);render();
+</script></body></html>
